@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freezer Inventory</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f1923;
+      --surface:   #1a2635;
+      --card:      #1f2f42;
+      --border:    #2a3f58;
+      --accent:    #3b9eff;
+      --accent-dk: #1a7fd4;
+      --danger:    #e05252;
+      --success:   #3fc27a;
+      --muted:     #8aa3bd;
+      --text:      #d8e8f5;
+      --text-dim:  #a0b8d0;
+      --radius:    10px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: .03em;
+    }
+    header h1 span { color: var(--accent); }
+
+    /* ── Floating Add button ── */
+    .fab {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 150;
+      box-shadow: 0 4px 20px rgba(0,0,0,.5);
+      border-radius: 30px;
+      white-space: nowrap;
+    }
+
+    /* ── Layout ── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px 24px 80px;
+    }
+
+    /* ── Buttons ── */
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      font-size: .875rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      transition: background .15s, opacity .15s;
+    }
+    button:disabled { opacity: .45; cursor: default; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dk); }
+    .btn-ghost   { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover:not(:disabled) { background: var(--border); color: var(--text); }
+    .btn-danger  { background: transparent; color: var(--danger); border: 1px solid transparent; }
+    .btn-danger:hover:not(:disabled) { background: rgba(224,82,82,.12); }
+    .btn-remove  { background: var(--danger); color: #fff; }
+    .btn-remove:hover:not(:disabled) { background: #c44040; }
+    .btn-icon    { background: transparent; color: var(--muted); padding: 4px 8px; font-size: 1rem; border-radius: 4px; }
+    .btn-icon:hover { background: var(--border); color: var(--text); }
+    .btn-lg { font-size: 1rem; padding: 12px 36px; }
+
+    /* ── Category section ── */
+    .category {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .cat-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .cat-header h2 {
+      flex: 1;
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--accent);
+    }
+    .cat-header .cat-count {
+      font-size: .78rem;
+      color: var(--muted);
+      background: var(--border);
+      border-radius: 20px;
+      padding: 2px 10px;
+    }
+    .cat-header .chevron {
+      color: var(--muted);
+      font-size: .85rem;
+      transition: transform .2s;
+    }
+    .category.collapsed .chevron { transform: rotate(-90deg); }
+    .cat-body { padding: 14px 18px; }
+    .category.collapsed .cat-body { display: none; }
+
+    /* ── Item grid ── */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .item-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      transition: border-color .15s;
+    }
+    .item-card:hover { border-color: var(--accent); }
+    .item-card.zero { opacity: .55; }
+    .item-name {
+      font-weight: 700;
+      font-size: .95rem;
+      padding-right: 32px;
+      cursor: pointer;
+      color: var(--accent);
+    }
+    .item-name:hover { text-decoration: underline; }
+    .item-detail { font-size: .78rem; color: var(--text-dim); }
+    .item-notes  { font-size: .78rem; color: var(--muted); font-style: italic; }
+    .item-actions-top { position: absolute; top: 10px; right: 8px; }
+    .stock-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .stock-num { font-size: 1.3rem; font-weight: 700; color: var(--text); line-height: 1; min-width: 24px; text-align: center; }
+    .stock-num.zero { color: var(--danger); }
+    .stock-label { font-size: .75rem; color: var(--muted); flex: 1; }
+    .pkg-btn {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; font-weight: 700;
+      padding: 0;
+      background: var(--border);
+      color: var(--text);
+      border: none;
+      flex-shrink: 0;
+    }
+    .pkg-btn:hover:not(:disabled) { background: var(--accent); }
+    .pkg-btn.minus:hover:not(:disabled) { background: var(--danger); }
+
+    /* ── Empty state ── */
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px 0;
+      font-size: .88rem;
+    }
+
+    /* ── Modal ── */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.6);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal h3 { font-size: 1.1rem; font-weight: 700; }
+    .modal label { font-size: .8rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    .modal input, .modal select, .modal textarea {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: .9rem;
+      padding: 9px 13px;
+      outline: none;
+      font-family: inherit;
+    }
+    .modal input:focus, .modal select:focus, .modal textarea:focus { border-color: var(--accent); }
+    .modal textarea { resize: vertical; min-height: 72px; }
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
+    .sub-input { margin-top: 8px; }
+
+    /* ── Entry modal ── */
+    .entry-stock { font-size: .85rem; color: var(--muted); margin-top: -6px; }
+    .entry-stock strong { color: var(--text); }
+    .entry-history { border-top: 1px solid var(--border); padding-top: 12px; }
+    .entry-history-title {
+      font-size: .72rem; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px;
+    }
+    .hist-row { display: flex; align-items: center; gap: 8px; font-size: .78rem; padding: 3px 0; color: var(--text-dim); }
+    .hist-qty { font-weight: 700; min-width: 36px; }
+    .hist-qty.add { color: var(--success); }
+    .hist-qty.rem { color: var(--danger); }
+    .hist-note { flex: 1; }
+    .hist-date { color: var(--muted); font-size: .7rem; white-space: nowrap; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 28px; right: 28px;
+      background: var(--success);
+      color: #fff;
+      font-size: .85rem; font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 8px;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity .25s, transform .25s;
+      pointer-events: none;
+      z-index: 300;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.err  { background: var(--danger); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>❄️ Freezer <span>Inventory</span></h1>
+  <a href="/print" target="_blank" style="text-decoration:none">
+    <button class="btn-ghost" style="font-size:.85rem">🖨 Print</button>
+  </a>
+</header>
+
+<button class="btn-primary btn-lg fab" onclick="openAddModal()">+ Add to Freezer</button>
+
+<main>
+  <div id="inventory"></div>
+</main>
+
+<!-- ── Add to Freezer Modal ── -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal">
+    <h3>Add to Freezer</h3>
+
+    <!-- Category -->
+    <div>
+      <label>Category</label>
+      <select id="af-category" onchange="afOnCategoryChange()">
+        <option value="">— select —</option>
+      </select>
+      <input id="af-category-new" class="sub-input" type="text" placeholder="New category name…" style="display:none" />
+    </div>
+
+    <!-- Item -->
+    <div id="af-item-section" style="display:none">
+      <label>Item</label>
+      <select id="af-item" onchange="afOnItemChange()">
+        <option value="">— select —</option>
+      </select>
+      <input id="af-item-new" class="sub-input" type="text" placeholder="New item name…" style="display:none" />
+    </div>
+
+    <!-- Package size -->
+    <div id="af-size-section" style="display:none">
+      <label>Package size</label>
+      <select id="af-size" onchange="afOnSizeChange()">
+        <option value="">— none —</option>
+      </select>
+      <input id="af-size-new" class="sub-input" type="text" placeholder="e.g. 1 lb, 4 pieces…" style="display:none" />
+    </div>
+
+    <!-- Quantity -->
+    <div id="af-count-section" style="display:none">
+      <label>Quantity (packages)</label>
+      <input id="af-count" type="number" min="1" value="1" />
+    </div>
+
+    <!-- Note -->
+    <div id="af-note-section" style="display:none">
+      <label>Note (optional)</label>
+      <input id="af-note" type="text" placeholder="e.g. from Costco run" />
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn-primary" id="af-submit" style="display:none" onclick="saveAddModal()">Add to Freezer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Quick Entry Modal (click item name) ── -->
+<div class="modal-backdrop" id="entryModal">
+  <div class="modal">
+    <h3 id="entryItemName"></h3>
+    <p class="entry-stock">Current stock: <strong id="entryCurrentStock">0</strong> pkg<span id="entryStockPlural">s</span></p>
+    <input type="hidden" id="entryItemId" />
+    <div>
+      <label>Quantity</label>
+      <input id="entryQty" type="number" min="1" value="1" />
+    </div>
+    <div>
+      <label>Note (optional)</label>
+      <input id="entryNote" type="text" placeholder="e.g. from Costco run" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('entryModal')">Cancel</button>
+      <button class="btn-remove" onclick="logEntry(-1)">− Remove</button>
+      <button class="btn-primary" onclick="logEntry(1)">+ Add</button>
+    </div>
+    <div class="entry-history" id="entryHistory" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ── Edit Item Modal ── -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <h3>Edit Item</h3>
+    <input type="hidden" id="editItemId" />
+    <div>
+      <label>Name *</label>
+      <input id="editName" type="text" />
+    </div>
+    <div>
+      <label>Category</label>
+      <select id="editCategory"></select>
+    </div>
+    <div>
+      <label>Package size (e.g. "2 lbs", "4 pieces")</label>
+      <input id="editQty" type="text" />
+    </div>
+    <div>
+      <label>Notes</label>
+      <textarea id="editNotes" placeholder="Optional notes…"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('editModal')">Cancel</button>
+      <button class="btn-danger" onclick="deleteItemFromModal()">Delete</button>
+      <button class="btn-primary" onclick="saveItem()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Edit Category Modal ── -->
+<div class="modal-backdrop" id="catModal">
+  <div class="modal">
+    <h3>Rename Category</h3>
+    <input type="hidden" id="editCatId" />
+    <div>
+      <label>Name *</label>
+      <input id="editCatName" type="text" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('catModal')">Cancel</button>
+      <button class="btn-danger" onclick="deleteCategoryFromModal()">Delete Category</button>
+      <button class="btn-primary" onclick="saveCategory()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────
+// State
+// ─────────────────────────────────────────────
+let inventory = [];
+
+// ─────────────────────────────────────────────
+// Init
+// ─────────────────────────────────────────────
+async function loadInventory() {
+  const res = await fetch('/api/inventory');
+  inventory = await res.json();
+  render();
+}
+
+loadInventory();
+
+// ─────────────────────────────────────────────
+// Render
+// ─────────────────────────────────────────────
+function render() {
+  const root = document.getElementById('inventory');
+  if (inventory.length === 0) {
+    root.innerHTML = '<p class="empty" style="margin-top:40px">No items yet. Click "Add to Freezer" to get started.</p>';
+    return;
+  }
+  root.innerHTML = inventory.map(renderCategory).join('');
+}
+
+function renderCategory(cat) {
+  const totalStock = cat.items.reduce((s, i) => s + i.stock, 0);
+  const itemsHtml = cat.items.length === 0
+    ? '<p class="empty">No items yet.</p>'
+    : `<div class="items-grid">${cat.items.map(renderItem).join('')}</div>`;
+  return `
+    <div class="category" id="cat-${cat.id}">
+      <div class="cat-header" onclick="toggleCat(${cat.id})">
+        <h2>${esc(cat.name)}</h2>
+        <span class="cat-count">${cat.items.length} item${cat.items.length !== 1 ? 's' : ''} · ${totalStock} on hand</span>
+        <button class="btn-icon" style="margin-left:4px" onclick="event.stopPropagation();openCatModal(${cat.id}, '${esc(cat.name).replace(/'/g,"\\'")}')">✏️</button>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="cat-body">${itemsHtml}</div>
+    </div>`;
+}
+
+function renderItem(item) {
+  const zero   = item.stock <= 0;
+  const plural = item.stock !== 1 ? 's' : '';
+  return `
+    <div class="item-card${zero ? ' zero' : ''}" id="item-${item.id}">
+      <div class="item-actions-top">
+        <button class="btn-icon" title="Edit" onclick="openEditModal(${item.id})">✏️</button>
+      </div>
+      <div class="item-name" onclick="openEntryModal(${item.id})" title="Click to log entry">${esc(item.name)}</div>
+      ${item.qty_per_package ? `<div class="item-detail">📦 ${esc(item.qty_per_package)}</div>` : ''}
+      ${item.notes ? `<div class="item-notes">${esc(item.notes)}</div>` : ''}
+      <div class="stock-row">
+        <button class="pkg-btn minus" onclick="quickAdjust(${item.id}, -1)" ${zero ? 'disabled' : ''}>−</button>
+        <span class="stock-num${zero ? ' zero' : ''}">${item.stock}</span>
+        <button class="pkg-btn" onclick="quickAdjust(${item.id}, 1)">+</button>
+        <span class="stock-label">pkg${plural}</span>
+      </div>
+    </div>`;
+}
+
+// ─────────────────────────────────────────────
+// Add to Freezer — cascading dropdowns
+// ─────────────────────────────────────────────
+function openAddModal() {
+  // Reset
+  hide('af-item-section');
+  hide('af-size-section');
+  hide('af-count-section');
+  hide('af-note-section');
+  hide('af-submit');
+  document.getElementById('af-category-new').style.display = 'none';
+  document.getElementById('af-item-new').style.display     = 'none';
+  document.getElementById('af-size-new').style.display     = 'none';
+  document.getElementById('af-count').value = 1;
+  document.getElementById('af-note').value  = '';
+
+  const sel = document.getElementById('af-category');
+  sel.innerHTML = '<option value="">— select —</option>' +
+    inventory.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('') +
+    '<option value="__new__">+ New Category…</option>';
+
+  openModal('addModal');
+  setTimeout(() => document.getElementById('af-category').focus(), 50);
+}
+
+function afOnCategoryChange() {
+  const catVal   = document.getElementById('af-category').value;
+  const newCatEl = document.getElementById('af-category-new');
+
+  // Reset downstream
+  hide('af-item-section');
+  hide('af-size-section');
+  hide('af-count-section');
+  hide('af-note-section');
+  hide('af-submit');
+  document.getElementById('af-item-new').style.display = 'none';
+  document.getElementById('af-size-new').style.display = 'none';
+
+  if (catVal === '__new__') {
+    newCatEl.style.display = 'block';
+    newCatEl.value = '';
+    setTimeout(() => newCatEl.focus(), 50);
+    // For a brand-new category there are no existing items — show item section with only "New"
+    document.getElementById('af-item').innerHTML =
+      '<option value="">— select —</option><option value="__new__">+ New Item…</option>';
+    show('af-item-section');
+    return;
+  }
+
+  newCatEl.style.display = 'none';
+  if (!catVal) return;
+
+  // Populate item names (unique) for this category
+  const cat   = inventory.find(c => c.id == catVal);
+  const names = cat ? [...new Set(cat.items.map(i => i.name))].sort((a, b) => a.localeCompare(b, undefined, {sensitivity:'base'})) : [];
+
+  document.getElementById('af-item').innerHTML =
+    '<option value="">— select —</option>' +
+    names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') +
+    '<option value="__new__">+ New Item…</option>';
+
+  show('af-item-section');
+}
+
+function afOnItemChange() {
+  const itemVal   = document.getElementById('af-item').value;
+  const newItemEl = document.getElementById('af-item-new');
+
+  // Reset downstream
+  hide('af-size-section');
+  hide('af-count-section');
+  hide('af-note-section');
+  hide('af-submit');
+  document.getElementById('af-size-new').style.display = 'none';
+
+  if (itemVal === '__new__') {
+    newItemEl.style.display = 'block';
+    newItemEl.value = '';
+    setTimeout(() => newItemEl.focus(), 50);
+    // New item — show size section with only "None" + "New"
+    document.getElementById('af-size').innerHTML =
+      '<option value="">— none —</option><option value="__new__">+ New size…</option>';
+    show('af-size-section');
+    show('af-count-section');
+    show('af-note-section');
+    show('af-submit');
+    return;
+  }
+
+  newItemEl.style.display = 'none';
+  if (!itemVal) return;
+
+  // Populate sizes (unique qty_per_package) for this item name in this category
+  const catVal = document.getElementById('af-category').value;
+  const cat    = inventory.find(c => c.id == catVal);
+  const sizes  = cat
+    ? [...new Set(
+        cat.items
+          .filter(i => i.name === itemVal && i.qty_per_package)
+          .map(i => i.qty_per_package)
+      )].sort((a, b) => a.localeCompare(b, undefined, {sensitivity:'base'}))
+    : [];
+
+  document.getElementById('af-size').innerHTML =
+    '<option value="">— none —</option>' +
+    sizes.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('') +
+    '<option value="__new__">+ New size…</option>';
+
+  show('af-size-section');
+  show('af-count-section');
+  show('af-note-section');
+  show('af-submit');
+}
+
+function afOnSizeChange() {
+  const sizeVal   = document.getElementById('af-size').value;
+  const newSizeEl = document.getElementById('af-size-new');
+  if (sizeVal === '__new__') {
+    newSizeEl.style.display = 'block';
+    newSizeEl.value = '';
+    setTimeout(() => newSizeEl.focus(), 50);
+  } else {
+    newSizeEl.style.display = 'none';
+  }
+}
+
+async function saveAddModal() {
+  // ── 1. Resolve category ──
+  let catId;
+  const catVal = document.getElementById('af-category').value;
+  if (catVal === '__new__') {
+    const catName = document.getElementById('af-category-new').value.trim();
+    if (!catName) { document.getElementById('af-category-new').focus(); return; }
+    const r = await fetch('/api/categories', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({name: catName})
+    });
+    if (!r.ok) { const e = await r.json(); showToast(e.error || 'Error', true); return; }
+    catId = (await r.json()).id;
+  } else {
+    catId = parseInt(catVal);
+    if (!catId) { showToast('Select a category', true); return; }
+  }
+
+  // ── 2. Resolve item name ──
+  let itemName;
+  const itemVal = document.getElementById('af-item').value;
+  if (itemVal === '__new__') {
+    itemName = document.getElementById('af-item-new').value.trim();
+    if (!itemName) { document.getElementById('af-item-new').focus(); return; }
+  } else if (itemVal) {
+    itemName = itemVal;
+  } else {
+    showToast('Select an item', true); return;
+  }
+
+  // ── 3. Resolve package size ──
+  let qtyPerPkg = null;
+  const sizeVal = document.getElementById('af-size').value;
+  if (sizeVal === '__new__') {
+    qtyPerPkg = document.getElementById('af-size-new').value.trim() || null;
+  } else if (sizeVal) {
+    qtyPerPkg = sizeVal;
+  }
+
+  // ── 4. Count + note ──
+  const count = parseInt(document.getElementById('af-count').value) || 1;
+  const note  = document.getElementById('af-note').value.trim();
+
+  // ── 5. Find or create item ──
+  let itemId;
+  // Re-fetch inventory after possible category creation to find item
+  const invRes = await fetch('/api/inventory');
+  const freshInv = await invRes.json();
+  const freshCat = freshInv.find(c => c.id === catId);
+  const existing = freshCat
+    ? freshCat.items.find(i => i.name === itemName && (i.qty_per_package || null) === qtyPerPkg)
+    : null;
+
+  if (existing) {
+    itemId = existing.id;
+  } else {
+    const r = await fetch('/api/items', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({category_id: catId, name: itemName, qty_per_package: qtyPerPkg})
+    });
+    if (!r.ok) { const e = await r.json(); showToast(e.error || 'Error', true); return; }
+    itemId = (await r.json()).id;
+  }
+
+  // ── 6. Log entry ──
+  const entryRes = await fetch(`/api/items/${itemId}/entries`, {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({quantity: count, note})
+  });
+  if (!entryRes.ok) { const e = await entryRes.json(); showToast(e.error || 'Error', true); return; }
+
+  closeModal('addModal');
+  const sizeStr = qtyPerPkg ? ` (${qtyPerPkg})` : '';
+  showToast(`Added ${count} × ${itemName}${sizeStr}`);
+  await loadInventory();
+}
+
+// ─────────────────────────────────────────────
+// Quick Entry Modal  (click item name)
+// ─────────────────────────────────────────────
+async function openEntryModal(itemId) {
+  let item;
+  for (const cat of inventory) {
+    const found = cat.items.find(i => i.id === itemId);
+    if (found) { item = found; break; }
+  }
+  if (!item) return;
+
+  document.getElementById('entryItemId').value            = item.id;
+  document.getElementById('entryItemName').textContent    = item.name;
+  document.getElementById('entryCurrentStock').textContent = item.stock;
+  document.getElementById('entryStockPlural').textContent  = item.stock !== 1 ? 's' : '';
+  document.getElementById('entryQty').value  = 1;
+  document.getElementById('entryNote').value = '';
+
+  const histEl = document.getElementById('entryHistory');
+  histEl.style.display = 'none';
+  histEl.innerHTML = '';
+
+  openModal('entryModal');
+  setTimeout(() => document.getElementById('entryQty').select(), 50);
+
+  const histRes = await fetch(`/api/items/${itemId}/entries`);
+  const history = await histRes.json();
+  if (history.length > 0) {
+    histEl.style.display = 'block';
+    histEl.innerHTML = `<div class="entry-history-title">Recent entries</div>` +
+      history.map(e => {
+        const isAdd = e.quantity > 0;
+        const d = new Date(e.created_at.replace(' ', 'T'));
+        const date = d.toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+        return `<div class="hist-row">
+          <span class="hist-qty ${isAdd ? 'add' : 'rem'}">${isAdd ? '+' : ''}${e.quantity}</span>
+          <span class="hist-note">${esc(e.note || '')}</span>
+          <span class="hist-date">${date}</span>
+        </div>`;
+      }).join('');
+  }
+}
+
+async function quickAdjust(itemId, delta) {
+  const res = await fetch(`/api/items/${itemId}/entries`, {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({quantity: delta})
+  });
+  if (!res.ok) return;
+  const data = await res.json();
+  for (const cat of inventory) {
+    const item = cat.items.find(i => i.id === itemId);
+    if (item) { item.stock = data.stock; break; }
+  }
+  render();
+}
+
+async function logEntry(sign) {
+  const itemId   = document.getElementById('entryItemId').value;
+  const qty      = parseInt(document.getElementById('entryQty').value) || 1;
+  const note     = document.getElementById('entryNote').value.trim();
+  const quantity = sign * qty;
+  const res = await fetch(`/api/items/${itemId}/entries`, {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({quantity, note})
+  });
+  if (!res.ok) { const e = await res.json(); showToast(e.error || 'Error', true); return; }
+  closeModal('entryModal');
+  showToast(sign > 0 ? `Added ${qty} pkg${qty !== 1 ? 's' : ''}` : `Removed ${qty} pkg${qty !== 1 ? 's' : ''}`);
+  await loadInventory();
+}
+
+// ─────────────────────────────────────────────
+// Category actions
+// ─────────────────────────────────────────────
+function openCatModal(id, name) {
+  document.getElementById('editCatId').value   = id;
+  document.getElementById('editCatName').value = name;
+  openModal('catModal');
+}
+
+async function saveCategory() {
+  const id   = document.getElementById('editCatId').value;
+  const name = document.getElementById('editCatName').value.trim();
+  if (!name) return;
+  const res = await fetch(`/api/categories/${id}`, {
+    method: 'PUT', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({name})
+  });
+  if (!res.ok) { const e = await res.json(); showToast(e.error || 'Error', true); return; }
+  closeModal('catModal');
+  showToast('Category updated');
+  await loadInventory();
+}
+
+async function deleteCategoryFromModal() {
+  const id  = document.getElementById('editCatId').value;
+  const cat = inventory.find(c => c.id == id);
+  if (cat && cat.items.length > 0) {
+    if (!confirm(`Delete "${cat.name}" and all ${cat.items.length} items inside?`)) return;
+  }
+  await fetch(`/api/categories/${id}`, {method: 'DELETE'});
+  closeModal('catModal');
+  showToast('Category deleted');
+  await loadInventory();
+}
+
+// ─────────────────────────────────────────────
+// Edit Item Modal
+// ─────────────────────────────────────────────
+function openEditModal(itemId) {
+  let item;
+  for (const cat of inventory) {
+    const found = cat.items.find(i => i.id === itemId);
+    if (found) { item = found; break; }
+  }
+  if (!item) return;
+
+  document.getElementById('editItemId').value = item.id;
+  document.getElementById('editName').value   = item.name;
+  document.getElementById('editQty').value    = item.qty_per_package || '';
+  document.getElementById('editNotes').value  = item.notes || '';
+
+  const sel = document.getElementById('editCategory');
+  sel.innerHTML = inventory.map(c =>
+    `<option value="${c.id}" ${c.id === item.category_id ? 'selected' : ''}>${esc(c.name)}</option>`
+  ).join('');
+
+  openModal('editModal');
+}
+
+async function saveItem() {
+  const id   = document.getElementById('editItemId').value;
+  const name = document.getElementById('editName').value.trim();
+  if (!name) { document.getElementById('editName').focus(); return; }
+  const res = await fetch(`/api/items/${id}`, {
+    method: 'PUT', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      name,
+      category_id:     parseInt(document.getElementById('editCategory').value),
+      qty_per_package: document.getElementById('editQty').value.trim(),
+      notes:           document.getElementById('editNotes').value.trim(),
+    })
+  });
+  if (!res.ok) { const e = await res.json(); showToast(e.error || 'Error', true); return; }
+  closeModal('editModal');
+  showToast('Item updated');
+  await loadInventory();
+}
+
+async function deleteItemFromModal() {
+  const id   = document.getElementById('editItemId').value;
+  const name = document.getElementById('editName').value;
+  if (!confirm(`Delete "${name}"?`)) return;
+  await fetch(`/api/items/${id}`, {method: 'DELETE'});
+  closeModal('editModal');
+  showToast('Item deleted');
+  await loadInventory();
+}
+
+// ─────────────────────────────────────────────
+// UI helpers
+// ─────────────────────────────────────────────
+function show(id) { document.getElementById(id).style.display = 'block'; }
+function hide(id) { document.getElementById(id).style.display = 'none'; }
+
+function toggleCat(id) {
+  document.getElementById(`cat-${id}`).classList.toggle('collapsed');
+}
+
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-backdrop').forEach(b => {
+  b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-backdrop.open').forEach(b => b.classList.remove('open'));
+  }
+});
+
+let toastTimer;
+function showToast(msg, isErr = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, 2500);
+}
+
+function esc(str) {
+  return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
