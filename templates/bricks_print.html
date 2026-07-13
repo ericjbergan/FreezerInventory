@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Soup Bricks — Print</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 12pt; color: #000; background: #fff; }
+
+    .screen-bar { background: #f0f0f0; border-bottom: 1px solid #ccc; padding: 12px 20px; display: flex; gap: 10px; align-items: center; }
+    .screen-bar span { flex: 1; font-size: 13pt; font-weight: bold; }
+    .screen-bar button { padding: 8px 20px; font-size: 11pt; font-weight: bold; cursor: pointer; border: none; border-radius: 5px; }
+    .btn-print { background: #1a7fd4; color: #fff; }
+    .btn-close  { background: #ddd; color: #333; }
+
+    .page { padding: 0.45in 0.5in 0.5in; }
+
+    .page-header { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 14px; }
+    .page-header h1 { font-size: 16pt; letter-spacing: .02em; }
+    .page-header .date { font-size: 10pt; color: #444; }
+
+    .category-heading { font-size: 10pt; font-weight: bold; text-transform: uppercase; letter-spacing: .07em; color: #fff; background: #333; print-color-adjust: exact; -webkit-print-color-adjust: exact; margin: 18px 0 3px; padding: 3px 6px; border-radius: 2px; }
+
+    .item-row { display: flex; align-items: center; border-bottom: 1px solid #ddd; padding: 5px 2px; gap: 8px; }
+    .item-name  { width: 38%; font-size: 11.5pt; font-weight: 600; }
+    .item-notes { width: 22%; font-size: 9pt; color: #555; font-style: italic; }
+    .boxes { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+    .box { min-width: 38px; height: 20px; border: 1.5px solid #333; border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; font-size: 7pt; font-weight: 600; color: #222; padding: 0 3px; flex-shrink: 0; }
+    .box.amber { color: #c07000; border-color: #c07000; }
+    .box.old   { color: #cc0000; border-color: #cc0000; }
+
+    .empty-msg { font-size: 11pt; color: #666; text-align: center; padding: 30px 0; }
+
+    #content.two-col { column-count: 2; column-gap: 0.35in; }
+    .cat-block { break-inside: avoid; }
+
+    @page { size: letter portrait; margin: 0; }
+    @media print { .screen-bar { display: none !important; } }
+  </style>
+</head>
+<body>
+
+<div class="screen-bar">
+  <span>🍲 Soup Bricks — Print Preview</span>
+  <button class="btn-print" onclick="window.print()">🖨 Print</button>
+  <button class="btn-close"  onclick="window.close()">✕ Close</button>
+  <span id="sizeNote" style="font-size:9pt;color:#666;font-weight:normal"></span>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <h1>🍲 Soup Bricks</h1>
+    <span class="date" id="printDate"></span>
+  </div>
+  <div id="content"><p class="empty-msg">Loading…</p></div>
+</div>
+
+<script>
+document.getElementById('printDate').textContent = new Date().toLocaleDateString(
+  undefined, {year:'numeric', month:'long', day:'numeric'}
+);
+
+function esc(s) {
+  return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+fetch('/api/brick-inventory')
+  .then(r => r.json())
+  .then(data => {
+    const content = document.getElementById('content');
+    let html = '', any = false;
+
+    for (const cat of data) {
+      const bricks = cat.bricks.filter(b => b.stock > 0);
+      if (bricks.length === 0) continue;
+      any = true;
+      let block = `<div class="category-heading">${esc(cat.name)}</div>`;
+      for (const b of bricks) {
+        const boxes = b.units.map(u => {
+          const d     = new Date(u.date + '-01T00:00:00');
+          const label = d.toLocaleDateString('en-US', {month:'numeric', year:'2-digit'});
+          return `<span class="box${ageClass(u.date)}">${label}</span>`;
+        }).join('');
+        block += `<div class="item-row">
+          <span class="item-name">${esc(b.name)}</span>
+          <span class="item-notes">${esc(b.notes || '')}</span>
+          <span class="boxes">${boxes}</span>
+        </div>`;
+      }
+      html += `<div class="cat-block">${block}</div>`;
+    }
+
+    content.innerHTML = any ? html : '<p class="empty-msg">No bricks in the freezer right now.</p>';
+    if (any) fitToPage();
+  });
+
+function ageClass(dateStr) {
+  const [y, m] = dateStr.split('-').map(Number);
+  const months = (new Date().getFullYear() - y) * 12 + (new Date().getMonth() + 1 - m);
+  if (months > 6) return ' old';
+  if (months > 3) return ' amber';
+  return '';
+}
+
+function fitToPage() {
+  const page = document.querySelector('.page'), content = document.getElementById('content');
+  const note = document.getElementById('sizeNote');
+  const maxH = (11 - 0.9) * 96, STEP = 0.25;
+
+  function scale(maxPt, minPt) {
+    let pt = maxPt; page.style.fontSize = pt + 'pt';
+    while (page.scrollHeight > maxH && pt > minPt) { pt = Math.max(minPt, pt - STEP); page.style.fontSize = pt + 'pt'; }
+    return pt;
+  }
+  function fmt(pt) { return pt.toFixed(2).replace(/\.?0+$/, ''); }
+
+  content.classList.remove('two-col');
+  const pt1 = scale(12, 9);
+  if (page.scrollHeight <= maxH) { if (pt1 < 12) note.textContent = `Font auto-scaled to ${fmt(pt1)}pt.`; return; }
+
+  content.classList.add('two-col');
+  const pt2 = scale(12, 8), fits = page.scrollHeight <= maxH;
+  note.textContent = `Two-column layout, ${fmt(pt2)}pt font${fits ? '.' : ' — may use a 2nd page.'}`;
+}
+</script>
+</body>
+</html>

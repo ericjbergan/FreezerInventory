@@ -38,12 +38,28 @@
       align-items: center;
       justify-content: center;
     }
-    header h1 {
-      font-size: 1.4rem;
-      font-weight: 700;
-      letter-spacing: .03em;
-    }
+    header h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: .03em; }
     header h1 span { color: var(--accent); }
+
+    /* ── Nav tabs ── */
+    .page-tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 4px;
+      padding: 0 24px;
+    }
+    .tab {
+      padding: 10px 20px;
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 3px solid transparent;
+      transition: color .15s, border-color .15s;
+    }
+    .tab:hover  { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
     /* ── Floating Add button ── */
     .fab {
@@ -61,31 +77,28 @@
     main {
       max-width: 900px;
       margin: 0 auto;
-      padding: 16px 24px 80px;
+      padding: 16px 24px 100px;
     }
 
     /* ── Buttons ── */
     button {
-      cursor: pointer;
-      border: none;
-      border-radius: 6px;
-      font-size: .875rem;
-      font-weight: 600;
-      padding: 8px 16px;
+      cursor: pointer; border: none; border-radius: 6px;
+      font-size: .875rem; font-weight: 600; padding: 8px 16px;
       transition: background .15s, opacity .15s;
     }
     button:disabled { opacity: .45; cursor: default; }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-dk); }
-    .btn-ghost   { background: transparent; color: var(--muted); border: 1px solid var(--border); }
-    .btn-ghost:hover:not(:disabled) { background: var(--border); color: var(--text); }
-    .btn-danger  { background: transparent; color: var(--danger); border: 1px solid transparent; }
-    .btn-danger:hover:not(:disabled) { background: rgba(224,82,82,.12); }
-    .btn-remove  { background: var(--danger); color: #fff; }
-    .btn-remove:hover:not(:disabled) { background: #c44040; }
-    .btn-icon    { background: transparent; color: var(--muted); padding: 4px 8px; font-size: 1rem; border-radius: 4px; }
+    .btn-primary  { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled)  { background: var(--accent-dk); }
+    .btn-ghost    { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover:not(:disabled)    { background: var(--border); color: var(--text); }
+    .btn-danger   { background: transparent; color: var(--danger); border: 1px solid transparent; }
+    .btn-danger:hover:not(:disabled)   { background: rgba(224,82,82,.12); }
+    .btn-remove   { background: var(--danger); color: #fff; }
+    .btn-remove:hover:not(:disabled)   { background: #c44040; }
+    .btn-icon     { background: transparent; color: var(--muted); padding: 4px 8px; font-size: 1rem; border-radius: 4px; }
     .btn-icon:hover { background: var(--border); color: var(--text); }
-    .btn-lg { font-size: 1rem; padding: 12px 36px; }
+    .btn-lg       { font-size: 1rem; padding: 12px 36px; }
+    .btn-sm       { padding: 5px 10px; font-size: .8rem; }
 
     /* ── Category section ── */
     .category {
@@ -96,163 +109,114 @@
       overflow: hidden;
     }
     .cat-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      display: flex; align-items: center; gap: 10px;
       padding: 14px 18px;
       background: var(--card);
       border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      user-select: none;
+      cursor: pointer; user-select: none;
     }
     .cat-header h2 {
-      flex: 1;
-      font-size: 1rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .08em;
-      color: var(--accent);
+      flex: 1; font-size: 1rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .08em; color: var(--accent);
     }
-    .cat-header .cat-count {
-      font-size: .78rem;
-      color: var(--muted);
-      background: var(--border);
-      border-radius: 20px;
-      padding: 2px 10px;
-    }
-    .cat-header .chevron {
-      color: var(--muted);
-      font-size: .85rem;
-      transition: transform .2s;
-    }
+    .cat-count { font-size: .78rem; color: var(--muted); background: var(--border); border-radius: 20px; padding: 2px 10px; }
+    .chevron   { color: var(--muted); font-size: .85rem; transition: transform .2s; }
     .category.collapsed .chevron { transform: rotate(-90deg); }
     .cat-body { padding: 14px 18px; }
     .category.collapsed .cat-body { display: none; }
 
     /* ── Item grid ── */
-    .items-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
-    }
+    .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
     .item-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      position: relative;
-      transition: border-color .15s;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;
+      position: relative; transition: border-color .15s;
     }
     .item-card:hover { border-color: var(--accent); }
-    .item-card.zero { opacity: .55; }
-    .item-name {
-      font-weight: 700;
-      font-size: .95rem;
-      padding-right: 32px;
-      cursor: pointer;
-      color: var(--accent);
-    }
+    .item-card.zero  { opacity: .55; }
+    .item-name  { font-weight: 700; font-size: .95rem; padding-right: 32px; cursor: pointer; color: var(--accent); }
     .item-name:hover { text-decoration: underline; }
     .item-detail { font-size: .78rem; color: var(--text-dim); }
     .item-notes  { font-size: .78rem; color: var(--muted); font-style: italic; }
     .item-actions-top { position: absolute; top: 10px; right: 8px; }
+
     .stock-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
     .stock-num { font-size: 1.3rem; font-weight: 700; color: var(--text); line-height: 1; min-width: 24px; text-align: center; }
     .stock-num.zero { color: var(--danger); }
     .stock-label { font-size: .75rem; color: var(--muted); flex: 1; }
     .pkg-btn {
-      width: 28px; height: 28px;
-      border-radius: 50%;
+      width: 28px; height: 28px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.1rem; font-weight: 700;
-      padding: 0;
-      background: var(--border);
-      color: var(--text);
-      border: none;
-      flex-shrink: 0;
+      font-size: 1.1rem; font-weight: 700; padding: 0;
+      background: var(--border); color: var(--text); flex-shrink: 0;
     }
-    .pkg-btn:hover:not(:disabled) { background: var(--accent); }
+    .pkg-btn:hover:not(:disabled)       { background: var(--accent); }
     .pkg-btn.minus:hover:not(:disabled) { background: var(--danger); }
 
     /* ── Empty state ── */
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 20px 0;
-      font-size: .88rem;
-    }
+    .empty { text-align: center; color: var(--muted); padding: 20px 0; font-size: .88rem; }
 
     /* ── Modal ── */
     .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,.6);
-      z-index: 200;
-      align-items: center;
-      justify-content: center;
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.6); z-index: 200;
+      align-items: center; justify-content: center;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-      width: 100%;
-      max-width: 420px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px;
+      width: 100%; max-width: 440px;
+      display: flex; flex-direction: column; gap: 14px;
+      max-height: 90vh; overflow-y: auto;
     }
     .modal h3 { font-size: 1.1rem; font-weight: 700; }
     .modal label { font-size: .8rem; color: var(--muted); display: block; margin-bottom: 4px; }
     .modal input, .modal select, .modal textarea {
-      width: 100%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--text);
-      font-size: .9rem;
-      padding: 9px 13px;
-      outline: none;
-      font-family: inherit;
+      width: 100%; background: var(--card); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text); font-size: .9rem;
+      padding: 9px 13px; outline: none; font-family: inherit;
     }
     .modal input:focus, .modal select:focus, .modal textarea:focus { border-color: var(--accent); }
     .modal textarea { resize: vertical; min-height: 72px; }
     .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
     .sub-input { margin-top: 8px; }
 
-    /* ── Entry modal ── */
-    .entry-stock { font-size: .85rem; color: var(--muted); margin-top: -6px; }
-    .entry-stock strong { color: var(--text); }
-    .entry-history { border-top: 1px solid var(--border); padding-top: 12px; }
-    .entry-history-title {
-      font-size: .72rem; color: var(--muted);
-      text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px;
+    /* ── Entry / package management modal ── */
+    .entry-sub  { font-size: .82rem; color: var(--muted); margin-top: -6px; }
+    .pkg-list   { display: flex; flex-direction: column; gap: 4px; max-height: 200px; overflow-y: auto; }
+    .pkg-list-empty { font-size: .85rem; color: var(--muted); text-align: center; padding: 10px 0; }
+    .pkg-row    {
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 10px; background: var(--card); border-radius: 6px;
     }
-    .hist-row { display: flex; align-items: center; gap: 8px; font-size: .78rem; padding: 3px 0; color: var(--text-dim); }
-    .hist-qty { font-weight: 700; min-width: 36px; }
-    .hist-qty.add { color: var(--success); }
-    .hist-qty.rem { color: var(--danger); }
-    .hist-note { flex: 1; }
-    .hist-date { color: var(--muted); font-size: .7rem; white-space: nowrap; }
+    .pkg-row-date { flex: 1; }
+    .pkg-row-date input[type="month"] {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text); font-size: .88rem;
+      padding: 5px 10px; width: 100%;
+      cursor: pointer;
+    }
+    .pkg-row-date input[type="month"]:hover { border-color: var(--accent); }
+    .pkg-row-date input[type="month"]:focus { border-color: var(--accent); outline: none; }
+    input[type="month"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      opacity: 0.8;
+      cursor: pointer;
+    }
+    .add-pkg-row { display: flex; align-items: flex-end; gap: 10px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .add-pkg-row > div { flex: 1; }
+    .add-pkg-row > div:last-child { flex: 0 0 auto; }
 
     /* ── Toast ── */
     #toast {
-      position: fixed;
-      bottom: 28px; right: 28px;
-      background: var(--success);
-      color: #fff;
+      position: fixed; bottom: 28px; right: 28px;
+      background: var(--success); color: #fff;
       font-size: .85rem; font-weight: 600;
-      padding: 10px 18px;
-      border-radius: 8px;
+      padding: 10px 18px; border-radius: 8px;
       opacity: 0; transform: translateY(8px);
       transition: opacity .25s, transform .25s;
-      pointer-events: none;
-      z-index: 300;
+      pointer-events: none; z-index: 300;
     }
     #toast.show { opacity: 1; transform: translateY(0); }
     #toast.err  { background: var(--danger); }
@@ -262,12 +226,14 @@
 
 <header>
   <h1>❄️ Freezer <span>Inventory</span></h1>
-  <a href="/print" target="_blank" style="text-decoration:none">
-    <button class="btn-ghost" style="font-size:.85rem">🖨 Print</button>
-  </a>
 </header>
+<nav class="page-tabs">
+  <a class="tab active" href="/">❄️ Freezer</a>
+  <a class="tab" href="/bricks">🍲 Soup Bricks</a>
+</nav>
 
 <button class="btn-primary btn-lg fab" onclick="openAddModal()">+ Add to Freezer</button>
+<button class="btn-ghost btn-lg fab" style="bottom:90px;font-size:.85rem;padding:9px 22px;" onclick="window.open('/print','_blank')">🖨 Print Sheet</button>
 
 <main>
   <div id="inventory"></div>
@@ -278,7 +244,6 @@
   <div class="modal">
     <h3>Add to Freezer</h3>
 
-    <!-- Category -->
     <div>
       <label>Category</label>
       <select id="af-category" onchange="afOnCategoryChange()">
@@ -287,7 +252,6 @@
       <input id="af-category-new" class="sub-input" type="text" placeholder="New category name…" style="display:none" />
     </div>
 
-    <!-- Item -->
     <div id="af-item-section" style="display:none">
       <label>Item</label>
       <select id="af-item" onchange="afOnItemChange()">
@@ -296,7 +260,6 @@
       <input id="af-item-new" class="sub-input" type="text" placeholder="New item name…" style="display:none" />
     </div>
 
-    <!-- Package size -->
     <div id="af-size-section" style="display:none">
       <label>Package size</label>
       <select id="af-size" onchange="afOnSizeChange()">
@@ -305,16 +268,14 @@
       <input id="af-size-new" class="sub-input" type="text" placeholder="e.g. 1 lb, 4 pieces…" style="display:none" />
     </div>
 
-    <!-- Quantity -->
-    <div id="af-count-section" style="display:none">
-      <label>Quantity (packages)</label>
-      <input id="af-count" type="number" min="1" value="1" />
+    <div id="af-date-section" style="display:none">
+      <label>Date purchased / frozen</label>
+      <input id="af-date" type="month" />
     </div>
 
-    <!-- Note -->
-    <div id="af-note-section" style="display:none">
-      <label>Note (optional)</label>
-      <input id="af-note" type="text" placeholder="e.g. from Costco run" />
+    <div id="af-count-section" style="display:none">
+      <label>Number of packages</label>
+      <input id="af-count" type="number" min="1" value="1" />
     </div>
 
     <div class="modal-footer">
@@ -324,26 +285,37 @@
   </div>
 </div>
 
-<!-- ── Quick Entry Modal (click item name) ── -->
+<!-- ── Package Management Modal (click item name) ── -->
 <div class="modal-backdrop" id="entryModal">
   <div class="modal">
     <h3 id="entryItemName"></h3>
-    <p class="entry-stock">Current stock: <strong id="entryCurrentStock">0</strong> pkg<span id="entryStockPlural">s</span></p>
+    <p class="entry-sub" id="entryItemSub"></p>
     <input type="hidden" id="entryItemId" />
+
     <div>
-      <label>Quantity</label>
-      <input id="entryQty" type="number" min="1" value="1" />
+      <label style="margin-bottom:8px">Packages in freezer — oldest first</label>
+      <div class="pkg-list" id="entryPkgList">
+        <p class="pkg-list-empty">No packages.</p>
+      </div>
     </div>
-    <div>
-      <label>Note (optional)</label>
-      <input id="entryNote" type="text" placeholder="e.g. from Costco run" />
+
+    <div class="add-pkg-row">
+      <div>
+        <label>Add package — date</label>
+        <input id="entryAddDate" type="month" />
+      </div>
+      <div>
+        <label>Qty</label>
+        <input id="entryAddCount" type="number" min="1" value="1" style="width:70px" />
+      </div>
+      <div>
+        <button class="btn-primary btn-sm" style="margin-bottom:1px" onclick="entryAddPackage()">+ Add</button>
+      </div>
     </div>
+
     <div class="modal-footer">
-      <button class="btn-ghost" onclick="closeModal('entryModal')">Cancel</button>
-      <button class="btn-remove" onclick="logEntry(-1)">− Remove</button>
-      <button class="btn-primary" onclick="logEntry(1)">+ Add</button>
+      <button class="btn-ghost" onclick="closeModal('entryModal')">Done</button>
     </div>
-    <div class="entry-history" id="entryHistory" style="display:none"></div>
   </div>
 </div>
 
@@ -368,10 +340,13 @@
       <label>Notes</label>
       <textarea id="editNotes" placeholder="Optional notes…"></textarea>
     </div>
-    <div class="modal-footer">
-      <button class="btn-ghost" onclick="closeModal('editModal')">Cancel</button>
-      <button class="btn-danger" onclick="deleteItemFromModal()">Delete</button>
-      <button class="btn-primary" onclick="saveItem()">Save</button>
+    <div class="modal-footer" style="justify-content:space-between">
+      <button class="btn-ghost" onclick="editToPackages()">📦 Packages / Dates</button>
+      <div style="display:flex;gap:10px">
+        <button class="btn-ghost"   onclick="closeModal('editModal')">Cancel</button>
+        <button class="btn-danger"  onclick="deleteItemFromModal()">Delete</button>
+        <button class="btn-primary" onclick="saveItem()">Save</button>
+      </div>
     </div>
   </div>
 </div>
@@ -386,8 +361,8 @@
       <input id="editCatName" type="text" />
     </div>
     <div class="modal-footer">
-      <button class="btn-ghost" onclick="closeModal('catModal')">Cancel</button>
-      <button class="btn-danger" onclick="deleteCategoryFromModal()">Delete Category</button>
+      <button class="btn-ghost"   onclick="closeModal('catModal')">Cancel</button>
+      <button class="btn-danger"  onclick="deleteCategoryFromModal()">Delete Category</button>
       <button class="btn-primary" onclick="saveCategory()">Save</button>
     </div>
   </div>
@@ -409,7 +384,6 @@ async function loadInventory() {
   inventory = await res.json();
   render();
 }
-
 loadInventory();
 
 // ─────────────────────────────────────────────
@@ -426,7 +400,7 @@ function render() {
 
 function renderCategory(cat) {
   const totalStock = cat.items.reduce((s, i) => s + i.stock, 0);
-  const itemsHtml = cat.items.length === 0
+  const itemsHtml  = cat.items.length === 0
     ? '<p class="empty">No items yet.</p>'
     : `<div class="items-grid">${cat.items.map(renderItem).join('')}</div>`;
   return `
@@ -434,7 +408,8 @@ function renderCategory(cat) {
       <div class="cat-header" onclick="toggleCat(${cat.id})">
         <h2>${esc(cat.name)}</h2>
         <span class="cat-count">${cat.items.length} item${cat.items.length !== 1 ? 's' : ''} · ${totalStock} on hand</span>
-        <button class="btn-icon" style="margin-left:4px" onclick="event.stopPropagation();openCatModal(${cat.id}, '${esc(cat.name).replace(/'/g,"\\'")}')">✏️</button>
+        <button class="btn-icon" style="margin-left:4px"
+          onclick="event.stopPropagation();openCatModal(${cat.id},'${esc(cat.name).replace(/'/g,"\\'")}')">✏️</button>
         <span class="chevron">▾</span>
       </div>
       <div class="cat-body">${itemsHtml}</div>
@@ -449,13 +424,13 @@ function renderItem(item) {
       <div class="item-actions-top">
         <button class="btn-icon" title="Edit" onclick="openEditModal(${item.id})">✏️</button>
       </div>
-      <div class="item-name" onclick="openEntryModal(${item.id})" title="Click to log entry">${esc(item.name)}</div>
+      <div class="item-name" onclick="openEntryModal(${item.id})" title="Manage packages">${esc(item.name)}</div>
       ${item.qty_per_package ? `<div class="item-detail">📦 ${esc(item.qty_per_package)}</div>` : ''}
       ${item.notes ? `<div class="item-notes">${esc(item.notes)}</div>` : ''}
       <div class="stock-row">
-        <button class="pkg-btn minus" onclick="quickAdjust(${item.id}, -1)" ${zero ? 'disabled' : ''}>−</button>
+        <button class="pkg-btn minus" onclick="quickRemove(${item.id})" ${zero ? 'disabled' : ''}>−</button>
         <span class="stock-num${zero ? ' zero' : ''}">${item.stock}</span>
-        <button class="pkg-btn" onclick="quickAdjust(${item.id}, 1)">+</button>
+        <button class="pkg-btn" onclick="quickAdd(${item.id})">+</button>
         <span class="stock-label">pkg${plural}</span>
       </div>
     </div>`;
@@ -464,18 +439,22 @@ function renderItem(item) {
 // ─────────────────────────────────────────────
 // Add to Freezer — cascading dropdowns
 // ─────────────────────────────────────────────
+function thisMonth() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+
 function openAddModal() {
-  // Reset
   hide('af-item-section');
   hide('af-size-section');
+  hide('af-date-section');
   hide('af-count-section');
-  hide('af-note-section');
   hide('af-submit');
   document.getElementById('af-category-new').style.display = 'none';
   document.getElementById('af-item-new').style.display     = 'none';
   document.getElementById('af-size-new').style.display     = 'none';
   document.getElementById('af-count').value = 1;
-  document.getElementById('af-note').value  = '';
+  document.getElementById('af-date').value  = thisMonth();
 
   const sel = document.getElementById('af-category');
   sel.innerHTML = '<option value="">— select —</option>' +
@@ -489,98 +468,71 @@ function openAddModal() {
 function afOnCategoryChange() {
   const catVal   = document.getElementById('af-category').value;
   const newCatEl = document.getElementById('af-category-new');
-
-  // Reset downstream
-  hide('af-item-section');
-  hide('af-size-section');
-  hide('af-count-section');
-  hide('af-note-section');
-  hide('af-submit');
+  hide('af-item-section'); hide('af-size-section');
+  hide('af-date-section'); hide('af-count-section'); hide('af-submit');
   document.getElementById('af-item-new').style.display = 'none';
   document.getElementById('af-size-new').style.display = 'none';
 
   if (catVal === '__new__') {
-    newCatEl.style.display = 'block';
-    newCatEl.value = '';
-    setTimeout(() => newCatEl.focus(), 50);
-    // For a brand-new category there are no existing items — show item section with only "New"
+    newCatEl.style.display = 'block'; newCatEl.value = '';
     document.getElementById('af-item').innerHTML =
       '<option value="">— select —</option><option value="__new__">+ New Item…</option>';
     show('af-item-section');
+    setTimeout(() => newCatEl.focus(), 50);
     return;
   }
-
   newCatEl.style.display = 'none';
   if (!catVal) return;
 
-  // Populate item names (unique) for this category
   const cat   = inventory.find(c => c.id == catVal);
-  const names = cat ? [...new Set(cat.items.map(i => i.name))].sort((a, b) => a.localeCompare(b, undefined, {sensitivity:'base'})) : [];
-
+  const names = cat
+    ? [...new Set(cat.items.map(i => i.name))].sort((a,b) => a.localeCompare(b,undefined,{sensitivity:'base'}))
+    : [];
   document.getElementById('af-item').innerHTML =
     '<option value="">— select —</option>' +
     names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') +
     '<option value="__new__">+ New Item…</option>';
-
   show('af-item-section');
 }
 
 function afOnItemChange() {
   const itemVal   = document.getElementById('af-item').value;
   const newItemEl = document.getElementById('af-item-new');
-
-  // Reset downstream
-  hide('af-size-section');
-  hide('af-count-section');
-  hide('af-note-section');
-  hide('af-submit');
+  hide('af-size-section'); hide('af-date-section');
+  hide('af-count-section'); hide('af-submit');
   document.getElementById('af-size-new').style.display = 'none';
 
   if (itemVal === '__new__') {
-    newItemEl.style.display = 'block';
-    newItemEl.value = '';
-    setTimeout(() => newItemEl.focus(), 50);
-    // New item — show size section with only "None" + "New"
+    newItemEl.style.display = 'block'; newItemEl.value = '';
     document.getElementById('af-size').innerHTML =
       '<option value="">— none —</option><option value="__new__">+ New size…</option>';
-    show('af-size-section');
-    show('af-count-section');
-    show('af-note-section');
-    show('af-submit');
+    show('af-size-section'); show('af-date-section');
+    show('af-count-section'); show('af-submit');
+    setTimeout(() => newItemEl.focus(), 50);
     return;
   }
-
   newItemEl.style.display = 'none';
   if (!itemVal) return;
 
-  // Populate sizes (unique qty_per_package) for this item name in this category
   const catVal = document.getElementById('af-category').value;
   const cat    = inventory.find(c => c.id == catVal);
   const sizes  = cat
-    ? [...new Set(
-        cat.items
-          .filter(i => i.name === itemVal && i.qty_per_package)
-          .map(i => i.qty_per_package)
-      )].sort((a, b) => a.localeCompare(b, undefined, {sensitivity:'base'}))
+    ? [...new Set(cat.items.filter(i => i.name === itemVal && i.qty_per_package).map(i => i.qty_per_package))]
+        .sort((a,b) => a.localeCompare(b,undefined,{sensitivity:'base'}))
     : [];
-
   document.getElementById('af-size').innerHTML =
     '<option value="">— none —</option>' +
     sizes.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('') +
     '<option value="__new__">+ New size…</option>';
-
-  show('af-size-section');
-  show('af-count-section');
-  show('af-note-section');
-  show('af-submit');
+  show('af-size-section'); show('af-date-section');
+  show('af-count-section'); show('af-submit');
 }
 
 function afOnSizeChange() {
   const sizeVal   = document.getElementById('af-size').value;
   const newSizeEl = document.getElementById('af-size-new');
   if (sizeVal === '__new__') {
-    newSizeEl.style.display = 'block';
-    newSizeEl.value = '';
+    newSizeEl.style.display = 'block'; newSizeEl.value = '';
     setTimeout(() => newSizeEl.focus(), 50);
   } else {
     newSizeEl.style.display = 'none';
@@ -588,24 +540,21 @@ function afOnSizeChange() {
 }
 
 async function saveAddModal() {
-  // ── 1. Resolve category ──
+  // 1. Category
   let catId;
   const catVal = document.getElementById('af-category').value;
   if (catVal === '__new__') {
-    const catName = document.getElementById('af-category-new').value.trim();
-    if (!catName) { document.getElementById('af-category-new').focus(); return; }
-    const r = await fetch('/api/categories', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({name: catName})
-    });
-    if (!r.ok) { const e = await r.json(); showToast(e.error || 'Error', true); return; }
+    const name = document.getElementById('af-category-new').value.trim();
+    if (!name) { document.getElementById('af-category-new').focus(); return; }
+    const r = await fetch('/api/categories', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name})});
+    if (!r.ok) { showToast((await r.json()).error || 'Error', true); return; }
     catId = (await r.json()).id;
   } else {
     catId = parseInt(catVal);
     if (!catId) { showToast('Select a category', true); return; }
   }
 
-  // ── 2. Resolve item name ──
+  // 2. Item name
   let itemName;
   const itemVal = document.getElementById('af-item').value;
   if (itemVal === '__new__') {
@@ -613,11 +562,9 @@ async function saveAddModal() {
     if (!itemName) { document.getElementById('af-item-new').focus(); return; }
   } else if (itemVal) {
     itemName = itemVal;
-  } else {
-    showToast('Select an item', true); return;
-  }
+  } else { showToast('Select an item', true); return; }
 
-  // ── 3. Resolve package size ──
+  // 3. Size
   let qtyPerPkg = null;
   const sizeVal = document.getElementById('af-size').value;
   if (sizeVal === '__new__') {
@@ -626,48 +573,86 @@ async function saveAddModal() {
     qtyPerPkg = sizeVal;
   }
 
-  // ── 4. Count + note ──
+  // 4. Date + count
+  const date  = document.getElementById('af-date').value  || thisMonth();
   const count = parseInt(document.getElementById('af-count').value) || 1;
-  const note  = document.getElementById('af-note').value.trim();
 
-  // ── 5. Find or create item ──
-  let itemId;
-  // Re-fetch inventory after possible category creation to find item
-  const invRes = await fetch('/api/inventory');
+  // 5. Find or create item
+  const invRes  = await fetch('/api/inventory');
   const freshInv = await invRes.json();
   const freshCat = freshInv.find(c => c.id === catId);
   const existing = freshCat
     ? freshCat.items.find(i => i.name === itemName && (i.qty_per_package || null) === qtyPerPkg)
     : null;
-
+  let itemId;
   if (existing) {
     itemId = existing.id;
   } else {
-    const r = await fetch('/api/items', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({category_id: catId, name: itemName, qty_per_package: qtyPerPkg})
-    });
-    if (!r.ok) { const e = await r.json(); showToast(e.error || 'Error', true); return; }
+    const r = await fetch('/api/items', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({category_id: catId, name: itemName, qty_per_package: qtyPerPkg})});
+    if (!r.ok) { showToast((await r.json()).error || 'Error', true); return; }
     itemId = (await r.json()).id;
   }
 
-  // ── 6. Log entry ──
-  const entryRes = await fetch(`/api/items/${itemId}/entries`, {
+  // 6. Add packages
+  const r = await fetch(`/api/items/${itemId}/packages`, {
     method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({quantity: count, note})
+    body: JSON.stringify({date, count})
   });
-  if (!entryRes.ok) { const e = await entryRes.json(); showToast(e.error || 'Error', true); return; }
+  if (!r.ok) { showToast((await r.json()).error || 'Error', true); return; }
 
   closeModal('addModal');
-  const sizeStr = qtyPerPkg ? ` (${qtyPerPkg})` : '';
-  showToast(`Added ${count} × ${itemName}${sizeStr}`);
+  showToast(`Added ${count} × ${itemName}${qtyPerPkg ? ` (${qtyPerPkg})` : ''}`);
   await loadInventory();
 }
 
 // ─────────────────────────────────────────────
-// Quick Entry Modal  (click item name)
+// Quick +/- on item cards
 // ─────────────────────────────────────────────
-async function openEntryModal(itemId) {
+async function quickAdd(itemId) {
+  const res = await fetch(`/api/items/${itemId}/packages`, {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({date: thisMonth(), count: 1})
+  });
+  if (!res.ok) return;
+  const data = await res.json();
+  patchItemInInventory(itemId, data);
+  render();
+}
+
+async function quickRemove(itemId) {
+  // Find oldest package for this item
+  let oldest = null;
+  for (const cat of inventory) {
+    const item = cat.items.find(i => i.id === itemId);
+    if (item && item.packages_list.length > 0) {
+      oldest = item.packages_list[0]; // already sorted oldest first
+      break;
+    }
+  }
+  if (!oldest) return;
+  const res = await fetch(`/api/packages/${oldest.id}`, {method: 'DELETE'});
+  if (!res.ok) return;
+  const data = await res.json();
+  patchItemInInventory(itemId, data);
+  render();
+}
+
+function patchItemInInventory(itemId, data) {
+  for (const cat of inventory) {
+    const item = cat.items.find(i => i.id === itemId);
+    if (item) {
+      item.stock         = data.stock;
+      item.packages_list = data.packages_list;
+      break;
+    }
+  }
+}
+
+// ─────────────────────────────────────────────
+// Package Management Modal (click item name)
+// ─────────────────────────────────────────────
+function openEntryModal(itemId) {
   let item;
   for (const cat of inventory) {
     const found = cat.items.find(i => i.id === itemId);
@@ -675,64 +660,133 @@ async function openEntryModal(itemId) {
   }
   if (!item) return;
 
-  document.getElementById('entryItemId').value            = item.id;
-  document.getElementById('entryItemName').textContent    = item.name;
-  document.getElementById('entryCurrentStock').textContent = item.stock;
-  document.getElementById('entryStockPlural').textContent  = item.stock !== 1 ? 's' : '';
-  document.getElementById('entryQty').value  = 1;
-  document.getElementById('entryNote').value = '';
+  document.getElementById('entryItemId').value = item.id;
+  document.getElementById('entryItemName').textContent = item.name;
+  document.getElementById('entryItemSub').textContent  =
+    item.qty_per_package ? `📦 ${item.qty_per_package}` : '';
+  document.getElementById('entryAddDate').value  = thisMonth();
+  document.getElementById('entryAddCount').value = 1;
 
-  const histEl = document.getElementById('entryHistory');
-  histEl.style.display = 'none';
-  histEl.innerHTML = '';
-
+  renderPkgList(item.packages_list);
   openModal('entryModal');
-  setTimeout(() => document.getElementById('entryQty').select(), 50);
-
-  const histRes = await fetch(`/api/items/${itemId}/entries`);
-  const history = await histRes.json();
-  if (history.length > 0) {
-    histEl.style.display = 'block';
-    histEl.innerHTML = `<div class="entry-history-title">Recent entries</div>` +
-      history.map(e => {
-        const isAdd = e.quantity > 0;
-        const d = new Date(e.created_at.replace(' ', 'T'));
-        const date = d.toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
-        return `<div class="hist-row">
-          <span class="hist-qty ${isAdd ? 'add' : 'rem'}">${isAdd ? '+' : ''}${e.quantity}</span>
-          <span class="hist-note">${esc(e.note || '')}</span>
-          <span class="hist-date">${date}</span>
-        </div>`;
-      }).join('');
-  }
 }
 
-async function quickAdjust(itemId, delta) {
-  const res = await fetch(`/api/items/${itemId}/entries`, {
+function renderPkgList(pkgs) {
+  const el = document.getElementById('entryPkgList');
+  if (!pkgs || pkgs.length === 0) {
+    el.innerHTML = '<p class="pkg-list-empty">No packages — add one below.</p>';
+    return;
+  }
+  el.innerHTML = pkgs.map(p => {
+    const d     = new Date(p.date + 'T00:00:00');
+    const label = d.toLocaleDateString(undefined, {year:'numeric', month:'long', day:'numeric'});
+    return `<div class="pkg-row" id="pkg-row-${p.id}">
+      <span class="pkg-row-date">
+        <input type="month" value="${p.date}"
+          onchange="updatePkgDate(${p.id}, this.value)" />
+      </span>
+      <button class="btn-remove btn-sm" onclick="removePkg(${p.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+async function entryAddPackage() {
+  const itemId = document.getElementById('entryItemId').value;
+  const date   = document.getElementById('entryAddDate').value  || thisMonth();
+  const count  = parseInt(document.getElementById('entryAddCount').value) || 1;
+  const res = await fetch(`/api/items/${itemId}/packages`, {
     method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({quantity: delta})
+    body: JSON.stringify({date, count})
   });
+  if (!res.ok) { showToast('Error adding package', true); return; }
+  const data = await res.json();
+  patchItemInInventory(parseInt(itemId), data);
+  renderPkgList(data.packages_list);
+  render();
+  document.getElementById('entryAddDate').value  = thisMonth();
+  document.getElementById('entryAddCount').value = 1;
+}
+
+async function removePkg(pkgId) {
+  const res = await fetch(`/api/packages/${pkgId}`, {method: 'DELETE'});
   if (!res.ok) return;
   const data = await res.json();
-  for (const cat of inventory) {
-    const item = cat.items.find(i => i.id === itemId);
-    if (item) { item.stock = data.stock; break; }
-  }
+  patchItemInInventory(data.item_id, data);
+  renderPkgList(data.packages_list);
   render();
 }
 
-async function logEntry(sign) {
-  const itemId   = document.getElementById('entryItemId').value;
-  const qty      = parseInt(document.getElementById('entryQty').value) || 1;
-  const note     = document.getElementById('entryNote').value.trim();
-  const quantity = sign * qty;
-  const res = await fetch(`/api/items/${itemId}/entries`, {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({quantity, note})
+async function updatePkgDate(pkgId, newDate) {
+  const res = await fetch(`/api/packages/${pkgId}`, {
+    method: 'PUT', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({date: newDate})
   });
-  if (!res.ok) { const e = await res.json(); showToast(e.error || 'Error', true); return; }
-  closeModal('entryModal');
-  showToast(sign > 0 ? `Added ${qty} pkg${qty !== 1 ? 's' : ''}` : `Removed ${qty} pkg${qty !== 1 ? 's' : ''}`);
+  if (!res.ok) return;
+  // Re-fetch this item's packages to re-sort
+  const pkg  = await res.json();
+  const itemId = pkg.item_id;
+  const pkgsRes = await fetch(`/api/items/${itemId}/packages`);
+  const pkgs    = await pkgsRes.json();
+  for (const cat of inventory) {
+    const item = cat.items.find(i => i.id === itemId);
+    if (item) { item.packages_list = pkgs; item.stock = pkgs.length; break; }
+  }
+  renderPkgList(pkgs);
+  render();
+}
+
+// ─────────────────────────────────────────────
+// Edit Item Modal
+// ─────────────────────────────────────────────
+function openEditModal(itemId) {
+  let item;
+  for (const cat of inventory) {
+    const found = cat.items.find(i => i.id === itemId);
+    if (found) { item = found; break; }
+  }
+  if (!item) return;
+  document.getElementById('editItemId').value = item.id;
+  document.getElementById('editName').value   = item.name;
+  document.getElementById('editQty').value    = item.qty_per_package || '';
+  document.getElementById('editNotes').value  = item.notes || '';
+  document.getElementById('editCategory').innerHTML = inventory.map(c =>
+    `<option value="${c.id}" ${c.id === item.category_id ? 'selected' : ''}>${esc(c.name)}</option>`
+  ).join('');
+  openModal('editModal');
+}
+
+function editToPackages() {
+  const itemId = parseInt(document.getElementById('editItemId').value);
+  closeModal('editModal');
+  openEntryModal(itemId);
+}
+
+async function saveItem() {
+  const id   = document.getElementById('editItemId').value;
+  const name = document.getElementById('editName').value.trim();
+  if (!name) { document.getElementById('editName').focus(); return; }
+  const res = await fetch(`/api/items/${id}`, {
+    method: 'PUT', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      name,
+      category_id:     parseInt(document.getElementById('editCategory').value),
+      qty_per_package: document.getElementById('editQty').value.trim(),
+      notes:           document.getElementById('editNotes').value.trim(),
+    })
+  });
+  if (!res.ok) { showToast((await res.json()).error || 'Error', true); return; }
+  closeModal('editModal');
+  showToast('Item updated');
+  await loadInventory();
+}
+
+async function deleteItemFromModal() {
+  const id   = document.getElementById('editItemId').value;
+  const name = document.getElementById('editName').value;
+  if (!confirm(`Delete "${name}" and all its packages?`)) return;
+  await fetch(`/api/items/${id}`, {method: 'DELETE'});
+  closeModal('editModal');
+  showToast('Item deleted');
   await loadInventory();
 }
 
@@ -753,7 +807,7 @@ async function saveCategory() {
     method: 'PUT', headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({name})
   });
-  if (!res.ok) { const e = await res.json(); showToast(e.error || 'Error', true); return; }
+  if (!res.ok) { showToast((await res.json()).error || 'Error', true); return; }
   closeModal('catModal');
   showToast('Category updated');
   await loadInventory();
@@ -772,86 +826,27 @@ async function deleteCategoryFromModal() {
 }
 
 // ─────────────────────────────────────────────
-// Edit Item Modal
-// ─────────────────────────────────────────────
-function openEditModal(itemId) {
-  let item;
-  for (const cat of inventory) {
-    const found = cat.items.find(i => i.id === itemId);
-    if (found) { item = found; break; }
-  }
-  if (!item) return;
-
-  document.getElementById('editItemId').value = item.id;
-  document.getElementById('editName').value   = item.name;
-  document.getElementById('editQty').value    = item.qty_per_package || '';
-  document.getElementById('editNotes').value  = item.notes || '';
-
-  const sel = document.getElementById('editCategory');
-  sel.innerHTML = inventory.map(c =>
-    `<option value="${c.id}" ${c.id === item.category_id ? 'selected' : ''}>${esc(c.name)}</option>`
-  ).join('');
-
-  openModal('editModal');
-}
-
-async function saveItem() {
-  const id   = document.getElementById('editItemId').value;
-  const name = document.getElementById('editName').value.trim();
-  if (!name) { document.getElementById('editName').focus(); return; }
-  const res = await fetch(`/api/items/${id}`, {
-    method: 'PUT', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({
-      name,
-      category_id:     parseInt(document.getElementById('editCategory').value),
-      qty_per_package: document.getElementById('editQty').value.trim(),
-      notes:           document.getElementById('editNotes').value.trim(),
-    })
-  });
-  if (!res.ok) { const e = await res.json(); showToast(e.error || 'Error', true); return; }
-  closeModal('editModal');
-  showToast('Item updated');
-  await loadInventory();
-}
-
-async function deleteItemFromModal() {
-  const id   = document.getElementById('editItemId').value;
-  const name = document.getElementById('editName').value;
-  if (!confirm(`Delete "${name}"?`)) return;
-  await fetch(`/api/items/${id}`, {method: 'DELETE'});
-  closeModal('editModal');
-  showToast('Item deleted');
-  await loadInventory();
-}
-
-// ─────────────────────────────────────────────
 // UI helpers
 // ─────────────────────────────────────────────
 function show(id) { document.getElementById(id).style.display = 'block'; }
 function hide(id) { document.getElementById(id).style.display = 'none'; }
-
-function toggleCat(id) {
-  document.getElementById(`cat-${id}`).classList.toggle('collapsed');
-}
-
+function toggleCat(id) { document.getElementById(`cat-${id}`).classList.toggle('collapsed'); }
 function openModal(id)  { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 document.querySelectorAll('.modal-backdrop').forEach(b => {
   b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); });
 });
-
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
+  if (e.key === 'Escape')
     document.querySelectorAll('.modal-backdrop.open').forEach(b => b.classList.remove('open'));
-  }
 });
 
 let toastTimer;
 function showToast(msg, isErr = false) {
   const t = document.getElementById('toast');
   t.textContent = msg;
-  t.className = 'show' + (isErr ? ' err' : '');
+  t.className   = 'show' + (isErr ? ' err' : '');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { t.className = ''; }, 2500);
 }

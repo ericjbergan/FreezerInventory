@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soup Bricks</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #0f1923;
+      --surface:   #1a2635;
+      --card:      #1f2f42;
+      --border:    #2a3f58;
+      --accent:    #e8a020;
+      --accent-dk: #c47f10;
+      --danger:    #e05252;
+      --success:   #3fc27a;
+      --muted:     #8aa3bd;
+      --text:      #d8e8f5;
+      --text-dim:  #a0b8d0;
+      --radius:    10px;
+    }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; min-height: 100vh; }
+
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 18px 32px; display: flex; align-items: center; justify-content: center; }
+    header h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: .03em; }
+    header h1 span { color: var(--accent); }
+
+    .page-tabs { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; gap: 4px; padding: 0 24px; }
+    .tab { padding: 10px 20px; font-size: .88rem; font-weight: 600; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; transition: color .15s, border-color .15s; }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .fab { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); z-index: 150; box-shadow: 0 4px 20px rgba(0,0,0,.5); border-radius: 30px; white-space: nowrap; }
+
+    main { max-width: 900px; margin: 0 auto; padding: 16px 24px 100px; }
+
+    button { cursor: pointer; border: none; border-radius: 6px; font-size: .875rem; font-weight: 600; padding: 8px 16px; transition: background .15s, opacity .15s; }
+    button:disabled { opacity: .45; cursor: default; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dk); }
+    .btn-ghost  { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover:not(:disabled)   { background: var(--border); color: var(--text); }
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid transparent; }
+    .btn-danger:hover:not(:disabled)  { background: rgba(224,82,82,.12); }
+    .btn-remove { background: var(--danger); color: #fff; }
+    .btn-remove:hover:not(:disabled)  { background: #c44040; }
+    .btn-icon   { background: transparent; color: var(--muted); padding: 4px 8px; font-size: 1rem; border-radius: 4px; }
+    .btn-icon:hover { background: var(--border); color: var(--text); }
+    .btn-lg { font-size: 1rem; padding: 12px 36px; }
+    .btn-sm { padding: 5px 10px; font-size: .8rem; }
+
+    /* Category sections */
+    .category { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 20px; overflow: hidden; }
+    .cat-header { display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: var(--card); border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; }
+    .cat-header h2 { flex: 1; font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+    .cat-count { font-size: .78rem; color: var(--muted); background: var(--border); border-radius: 20px; padding: 2px 10px; }
+    .chevron { color: var(--muted); font-size: .85rem; transition: transform .2s; }
+    .category.collapsed .chevron { transform: rotate(-90deg); }
+    .cat-body { padding: 14px 18px; }
+    .category.collapsed .cat-body { display: none; }
+
+    /* Brick cards */
+    .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .item-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; position: relative; transition: border-color .15s; }
+    .item-card:hover { border-color: var(--accent); }
+    .item-card.zero { opacity: .55; }
+    .item-name   { font-weight: 700; font-size: .95rem; padding-right: 32px; cursor: pointer; color: var(--accent); }
+    .item-name:hover { text-decoration: underline; }
+    .item-notes  { font-size: .78rem; color: var(--muted); font-style: italic; }
+    .item-actions-top { position: absolute; top: 10px; right: 8px; }
+    .stock-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .stock-num { font-size: 1.3rem; font-weight: 700; color: var(--text); line-height: 1; min-width: 24px; text-align: center; }
+    .stock-num.zero { color: var(--danger); }
+    .stock-label { font-size: .75rem; color: var(--muted); flex: 1; }
+    .pkg-btn { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700; padding: 0; background: var(--border); color: var(--text); flex-shrink: 0; }
+    .pkg-btn:hover:not(:disabled)       { background: var(--accent); }
+    .pkg-btn.minus:hover:not(:disabled) { background: var(--danger); }
+
+    .empty { text-align: center; color: var(--muted); padding: 20px 0; font-size: .88rem; }
+
+    /* Modal */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 200; align-items: center; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; max-height: 90vh; overflow-y: auto; }
+    .modal h3 { font-size: 1.1rem; font-weight: 700; }
+    .modal label { font-size: .8rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    .modal input, .modal select, .modal textarea { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: .9rem; padding: 9px 13px; outline: none; font-family: inherit; }
+    .modal input:focus, .modal select:focus, .modal textarea:focus { border-color: var(--accent); }
+    .modal textarea { resize: vertical; min-height: 60px; }
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
+    .sub-input { margin-top: 8px; }
+
+    /* Unit manager */
+    .entry-sub  { font-size: .82rem; color: var(--muted); margin-top: -6px; }
+    .pkg-list   { display: flex; flex-direction: column; gap: 4px; max-height: 200px; overflow-y: auto; }
+    .pkg-list-empty { font-size: .85rem; color: var(--muted); text-align: center; padding: 10px 0; }
+    .pkg-row    { display: flex; align-items: center; gap: 10px; padding: 7px 10px; background: var(--card); border-radius: 6px; }
+    .pkg-row-date { flex: 1; }
+    .pkg-row-date input[type="month"] { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: .88rem; padding: 5px 10px; width: 100%; cursor: pointer; }
+    .pkg-row-date input[type="month"]:hover { border-color: var(--accent); }
+    .pkg-row-date input[type="month"]:focus { border-color: var(--accent); outline: none; }
+    input[type="month"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: .8; cursor: pointer; }
+    .add-pkg-row { display: flex; align-items: flex-end; gap: 10px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .add-pkg-row > div { flex: 1; }
+    .add-pkg-row > div:last-child { flex: 0 0 auto; }
+
+    #toast { position: fixed; bottom: 28px; right: 28px; background: var(--success); color: #fff; font-size: .85rem; font-weight: 600; padding: 10px 18px; border-radius: 8px; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; pointer-events: none; z-index: 300; }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.err  { background: var(--danger); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🍲 Soup <span>Bricks</span></h1>
+</header>
+<nav class="page-tabs">
+  <a class="tab" href="/">❄️ Freezer</a>
+  <a class="tab active" href="/bricks">🍲 Soup Bricks</a>
+</nav>
+
+<button class="btn-primary btn-lg fab" onclick="openAddModal()">+ Add Brick</button>
+<button class="btn-ghost btn-lg fab" style="bottom:90px;font-size:.85rem;padding:9px 22px;" onclick="window.open('/bricks/print','_blank')">🖨 Print Sheet</button>
+
+<main><div id="inventory"></div></main>
+
+<!-- ── Add Brick Modal ── -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal">
+    <h3>Add Brick</h3>
+
+    <div>
+      <label>Category</label>
+      <select id="af-category" onchange="afOnCategoryChange()">
+        <option value="">— select —</option>
+      </select>
+      <input id="af-category-new" class="sub-input" type="text" placeholder="New category name…" style="display:none" />
+    </div>
+
+    <div id="af-name-section" style="display:none">
+      <label>Name</label>
+      <select id="af-name" onchange="afOnNameChange()">
+        <option value="">— select —</option>
+      </select>
+      <input id="af-name-new" class="sub-input" type="text" placeholder="New brick name…" style="display:none" />
+    </div>
+
+    <div id="af-details-section" style="display:none">
+      <label>Date frozen</label>
+      <input id="af-date" type="month" />
+    </div>
+
+    <div id="af-count-section" style="display:none">
+      <label>Quantity</label>
+      <input id="af-count" type="number" min="1" value="1" />
+    </div>
+
+    <div id="af-notes-section" style="display:none">
+      <label>Notes (optional)</label>
+      <textarea id="af-notes" placeholder="Any notes…"></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn-primary" id="af-submit" style="display:none" onclick="saveAdd()">Add to Freezer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Unit Manager Modal ── -->
+<div class="modal-backdrop" id="unitModal">
+  <div class="modal">
+    <h3 id="unitModalName"></h3>
+    <p class="entry-sub" id="unitModalNotes"></p>
+    <input type="hidden" id="unitModalId" />
+
+    <div>
+      <label style="margin-bottom:8px">Bricks in freezer — oldest first</label>
+      <div class="pkg-list" id="unitList"><p class="pkg-list-empty">No bricks.</p></div>
+    </div>
+
+    <div class="add-pkg-row">
+      <div><label>Add brick — date frozen</label><input id="unitAddDate" type="month" /></div>
+      <div><label>Qty</label><input id="unitAddCount" type="number" min="1" value="1" style="width:70px" /></div>
+      <div><button class="btn-primary btn-sm" style="margin-bottom:1px" onclick="unitAdd()">+ Add</button></div>
+    </div>
+
+    <div class="modal-footer" style="justify-content:space-between">
+      <button class="btn-ghost" onclick="unitToEdit()">✏️ Edit</button>
+      <button class="btn-ghost" onclick="closeModal('unitModal')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Edit Brick Modal ── -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <h3>Edit Brick</h3>
+    <input type="hidden" id="editId" />
+    <div><label>Name *</label><input id="editName" type="text" /></div>
+    <div><label>Category</label><select id="editCategory"></select></div>
+    <div><label>Notes</label><textarea id="editNotes"></textarea></div>
+    <div class="modal-footer" style="justify-content:space-between">
+      <button class="btn-ghost" onclick="editToPackages()">📦 Dates</button>
+      <div style="display:flex;gap:10px">
+        <button class="btn-ghost"  onclick="closeModal('editModal')">Cancel</button>
+        <button class="btn-danger" onclick="deleteBrick()">Delete</button>
+        <button class="btn-primary" onclick="saveBrick()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Edit Category Modal ── -->
+<div class="modal-backdrop" id="catModal">
+  <div class="modal">
+    <h3>Rename Category</h3>
+    <input type="hidden" id="editCatId" />
+    <div><label>Name *</label><input id="editCatName" type="text" /></div>
+    <div class="modal-footer">
+      <button class="btn-ghost"   onclick="closeModal('catModal')">Cancel</button>
+      <button class="btn-danger"  onclick="deleteCat()">Delete Category</button>
+      <button class="btn-primary" onclick="saveCat()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let inventory = [];  // array of categories with bricks
+
+async function load() {
+  const res = await fetch('/api/brick-inventory');
+  inventory = await res.json();
+  render();
+}
+load();
+
+// ── Render ──
+function render() {
+  const root = document.getElementById('inventory');
+  if (inventory.length === 0) {
+    root.innerHTML = '<p class="empty" style="margin-top:40px">No bricks yet. Click "+ Add Brick" to get started.</p>';
+    return;
+  }
+  root.innerHTML = inventory.map(renderCategory).join('');
+}
+
+function renderCategory(cat) {
+  const total = cat.bricks.reduce((s, b) => s + b.stock, 0);
+  const body  = cat.bricks.length === 0
+    ? '<p class="empty">No bricks in this category.</p>'
+    : `<div class="items-grid">${cat.bricks.map(renderBrick).join('')}</div>`;
+  return `<div class="category" id="cat-${cat.id}">
+    <div class="cat-header" onclick="toggleCat(${cat.id})">
+      <h2>${esc(cat.name)}</h2>
+      <span class="cat-count">${cat.bricks.length} type${cat.bricks.length !== 1 ? 's' : ''} · ${total} on hand</span>
+      <button class="btn-icon" style="margin-left:4px" onclick="event.stopPropagation();openCatModal(${cat.id},'${esc(cat.name).replace(/'/g,"\\'")}')">✏️</button>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="cat-body">${body}</div>
+  </div>`;
+}
+
+function renderBrick(b) {
+  const zero   = b.stock <= 0;
+  const plural = b.stock !== 1 ? 's' : '';
+  return `<div class="item-card${zero ? ' zero' : ''}" id="brick-${b.id}">
+    <div class="item-actions-top">
+      <button class="btn-icon" onclick="openEditModal(${b.id})">✏️</button>
+    </div>
+    <div class="item-name" onclick="openUnitModal(${b.id})">${esc(b.name)}</div>
+    ${b.notes ? `<div class="item-notes">${esc(b.notes)}</div>` : ''}
+    <div class="stock-row">
+      <button class="pkg-btn minus" onclick="quickRemove(${b.id})" ${zero ? 'disabled' : ''}>−</button>
+      <span class="stock-num${zero ? ' zero' : ''}">${b.stock}</span>
+      <button class="pkg-btn" onclick="quickAdd(${b.id})">+</button>
+      <span class="stock-label">brick${plural}</span>
+    </div>
+  </div>`;
+}
+
+// ── Add Brick Modal (cascading) ──
+function thisMonth() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+
+function openAddModal() {
+  ['af-name-section','af-details-section','af-count-section','af-notes-section','af-submit'].forEach(hide);
+  document.getElementById('af-category-new').style.display = 'none';
+  document.getElementById('af-name-new').style.display     = 'none';
+  document.getElementById('af-count').value = 1;
+  document.getElementById('af-date').value  = thisMonth();
+  document.getElementById('af-notes').value = '';
+
+  const sel = document.getElementById('af-category');
+  sel.innerHTML = '<option value="">— select —</option>' +
+    inventory.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('') +
+    '<option value="__new__">+ New Category…</option>';
+  sel.value = '';
+  openModal('addModal');
+  setTimeout(() => sel.focus(), 50);
+}
+
+function afOnCategoryChange() {
+  const val = document.getElementById('af-category').value;
+  const newEl = document.getElementById('af-category-new');
+  ['af-name-section','af-details-section','af-count-section','af-notes-section','af-submit'].forEach(hide);
+  document.getElementById('af-name-new').style.display = 'none';
+
+  if (val === '__new__') {
+    newEl.style.display = 'block'; newEl.value = '';
+    document.getElementById('af-name').innerHTML =
+      '<option value="">— select —</option><option value="__new__">+ New Brick…</option>';
+    show('af-name-section');
+    setTimeout(() => newEl.focus(), 50);
+    return;
+  }
+  newEl.style.display = 'none';
+  if (!val) return;
+
+  const cat   = inventory.find(c => c.id == val);
+  const names = cat ? [...new Set(cat.bricks.map(b => b.name))].sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'})) : [];
+  document.getElementById('af-name').innerHTML =
+    '<option value="">— select —</option>' +
+    names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') +
+    '<option value="__new__">+ New Brick…</option>';
+  show('af-name-section');
+}
+
+function afOnNameChange() {
+  const val   = document.getElementById('af-name').value;
+  const newEl = document.getElementById('af-name-new');
+  ['af-details-section','af-count-section','af-notes-section','af-submit'].forEach(hide);
+
+  if (val === '__new__') {
+    newEl.style.display = 'block'; newEl.value = '';
+    setTimeout(() => newEl.focus(), 50);
+  } else {
+    newEl.style.display = 'none';
+  }
+  if (!val) return;
+  show('af-details-section');
+  show('af-count-section');
+  show('af-notes-section');
+  show('af-submit');
+}
+
+async function saveAdd() {
+  // 1. Category
+  let catId;
+  const catVal = document.getElementById('af-category').value;
+  if (catVal === '__new__') {
+    const name = document.getElementById('af-category-new').value.trim();
+    if (!name) { document.getElementById('af-category-new').focus(); return; }
+    const r = await fetch('/api/brick-categories', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name})});
+    if (!r.ok) { showToast((await r.json()).error || 'Error', true); return; }
+    catId = (await r.json()).id;
+  } else {
+    catId = parseInt(catVal);
+    if (!catId) { showToast('Select a category', true); return; }
+  }
+
+  // 2. Name
+  let brickName;
+  const nameVal = document.getElementById('af-name').value;
+  if (nameVal === '__new__') {
+    brickName = document.getElementById('af-name-new').value.trim();
+    if (!brickName) { document.getElementById('af-name-new').focus(); return; }
+  } else if (nameVal) {
+    brickName = nameVal;
+  } else { showToast('Select a name', true); return; }
+
+  const date  = document.getElementById('af-date').value  || thisMonth();
+  const count = parseInt(document.getElementById('af-count').value) || 1;
+  const notes = document.getElementById('af-notes').value.trim();
+
+  // 3. Find or create brick
+  await load(); // refresh to get latest
+  const cat      = inventory.find(c => c.id === catId);
+  const existing = cat ? cat.bricks.find(b => b.name.toLowerCase() === brickName.toLowerCase()) : null;
+  let brickId;
+  if (existing) {
+    brickId = existing.id;
+    // Update notes if provided and currently empty
+    if (notes && !existing.notes) {
+      await fetch(`/api/bricks/${brickId}`, {method:'PUT', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({name: brickName, category_id: catId, notes})});
+    }
+  } else {
+    const r = await fetch('/api/bricks', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({category_id: catId, name: brickName, notes: notes || null})});
+    if (!r.ok) { showToast((await r.json()).error || 'Error', true); return; }
+    brickId = (await r.json()).id;
+  }
+
+  // 4. Add units
+  const r = await fetch(`/api/bricks/${brickId}/units`, {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({date, count})});
+  if (!r.ok) { showToast('Error adding bricks', true); return; }
+
+  closeModal('addModal');
+  showToast(`Added ${count} × ${brickName}`);
+  await load();
+}
+
+// ── Unit Manager ──
+function openUnitModal(id) {
+  const b = findBrick(id);
+  if (!b) return;
+  document.getElementById('unitModalId').value         = b.id;
+  document.getElementById('unitModalName').textContent = b.name;
+  document.getElementById('unitModalNotes').textContent = b.notes || '';
+  document.getElementById('unitAddDate').value  = thisMonth();
+  document.getElementById('unitAddCount').value = 1;
+  renderUnitList(b.units);
+  openModal('unitModal');
+}
+
+function renderUnitList(units) {
+  const el = document.getElementById('unitList');
+  if (!units || units.length === 0) {
+    el.innerHTML = '<p class="pkg-list-empty">No bricks — add one below.</p>';
+    return;
+  }
+  el.innerHTML = units.map(u => `
+    <div class="pkg-row" id="unit-${u.id}">
+      <span class="pkg-row-date">
+        <input type="month" value="${u.date}" onchange="updateUnitDate(${u.id}, this.value)" />
+      </span>
+      <button class="btn-remove btn-sm" onclick="removeUnit(${u.id})">✕</button>
+    </div>`).join('');
+}
+
+async function unitAdd() {
+  const id    = document.getElementById('unitModalId').value;
+  const date  = document.getElementById('unitAddDate').value  || thisMonth();
+  const count = parseInt(document.getElementById('unitAddCount').value) || 1;
+  const r = await fetch(`/api/bricks/${id}/units`, {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({date, count})});
+  if (!r.ok) return;
+  const updated = await r.json();
+  patchBrick(updated);
+  renderUnitList(updated.units);
+  document.getElementById('unitAddDate').value  = thisMonth();
+  document.getElementById('unitAddCount').value = 1;
+}
+
+async function removeUnit(unitId) {
+  const r = await fetch(`/api/brick-units/${unitId}`, {method:'DELETE'});
+  if (!r.ok) return;
+  const updated = await r.json();
+  patchBrick(updated);
+  renderUnitList(updated.units);
+}
+
+async function updateUnitDate(unitId, date) {
+  const r = await fetch(`/api/brick-units/${unitId}`, {method:'PUT', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({date})});
+  if (!r.ok) return;
+  const updated = await r.json();
+  patchBrick(updated);
+  renderUnitList(updated.units);
+}
+
+function unitToEdit() {
+  const id = parseInt(document.getElementById('unitModalId').value);
+  closeModal('unitModal');
+  openEditModal(id);
+}
+
+// ── Edit Brick ──
+function openEditModal(id) {
+  const b = findBrick(id);
+  if (!b) return;
+  document.getElementById('editId').value    = b.id;
+  document.getElementById('editName').value  = b.name;
+  document.getElementById('editNotes').value = b.notes || '';
+  document.getElementById('editCategory').innerHTML = inventory.map(c =>
+    `<option value="${c.id}" ${c.id === b.category_id ? 'selected':''}>${esc(c.name)}</option>`
+  ).join('');
+  openModal('editModal');
+}
+
+function editToPackages() {
+  const id = parseInt(document.getElementById('editId').value);
+  closeModal('editModal');
+  openUnitModal(id);
+}
+
+async function saveBrick() {
+  const id     = document.getElementById('editId').value;
+  const name   = document.getElementById('editName').value.trim();
+  const catId  = document.getElementById('editCategory').value;
+  const notes  = document.getElementById('editNotes').value.trim();
+  if (!name) { document.getElementById('editName').focus(); return; }
+  const r = await fetch(`/api/bricks/${id}`, {method:'PUT', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name, category_id: parseInt(catId), notes})});
+  if (!r.ok) { showToast((await r.json()).error || 'Error', true); return; }
+  patchBrick(await r.json());
+  closeModal('editModal');
+  showToast('Updated');
+}
+
+async function deleteBrick() {
+  const id   = document.getElementById('editId').value;
+  const name = document.getElementById('editName').value;
+  if (!confirm(`Delete "${name}" and all its bricks?`)) return;
+  await fetch(`/api/bricks/${id}`, {method:'DELETE'});
+  // Remove from local state
+  for (const cat of inventory) {
+    cat.bricks = cat.bricks.filter(b => b.id != id);
+  }
+  closeModal('editModal');
+  showToast('Deleted');
+  render();
+}
+
+// ── Category ──
+function openCatModal(id, name) {
+  document.getElementById('editCatId').value   = id;
+  document.getElementById('editCatName').value = name;
+  openModal('catModal');
+}
+
+async function saveCat() {
+  const id   = document.getElementById('editCatId').value;
+  const name = document.getElementById('editCatName').value.trim();
+  if (!name) return;
+  const r = await fetch(`/api/brick-categories/${id}`, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name})});
+  if (!r.ok) { showToast((await r.json()).error || 'Error', true); return; }
+  closeModal('catModal');
+  showToast('Category updated');
+  await load();
+}
+
+async function deleteCat() {
+  const id   = document.getElementById('editCatId').value;
+  const cat  = inventory.find(c => c.id == id);
+  if (cat && cat.bricks.length > 0) {
+    if (!confirm(`Delete "${cat.name}" and all ${cat.bricks.length} bricks inside?`)) return;
+  }
+  await fetch(`/api/brick-categories/${id}`, {method:'DELETE'});
+  closeModal('catModal');
+  showToast('Category deleted');
+  await load();
+}
+
+// ── Quick +/- ──
+async function quickAdd(id) {
+  const r = await fetch(`/api/bricks/${id}/units`, {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({date: thisMonth(), count: 1})});
+  if (!r.ok) return;
+  patchBrick(await r.json());
+}
+
+async function quickRemove(id) {
+  const b = findBrick(id);
+  if (!b || b.units.length === 0) return;
+  const r = await fetch(`/api/brick-units/${b.units[0].id}`, {method:'DELETE'});
+  if (!r.ok) return;
+  patchBrick(await r.json());
+}
+
+// ── Helpers ──
+function findBrick(id) {
+  for (const cat of inventory) {
+    const b = cat.bricks.find(x => x.id === id);
+    if (b) return b;
+  }
+  return null;
+}
+
+function patchBrick(updated) {
+  for (const cat of inventory) {
+    const idx = cat.bricks.findIndex(b => b.id === updated.id);
+    if (idx >= 0) { cat.bricks[idx] = updated; break; }
+  }
+  render();
+}
+
+function toggleCat(id) { document.getElementById(`cat-${id}`).classList.toggle('collapsed'); }
+function show(id) { document.getElementById(id).style.display = 'block'; }
+function hide(id) { document.getElementById(id).style.display = 'none'; }
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-backdrop').forEach(b => {
+  b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape')
+    document.querySelectorAll('.modal-backdrop.open').forEach(b => b.classList.remove('open'));
+});
+
+let toastTimer;
+function showToast(msg, isErr=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className=''; }, 2500);
+}
+function esc(s) {
+  return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
